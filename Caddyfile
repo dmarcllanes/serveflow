@@ -24,6 +24,23 @@ posts.{$BASE_DOMAIN} {
 	reverse_proxy grouppost:5001
 }
 
+# ScriptFlow (~/Developer/scriptflow, /opt/scriptflow on this server): the clinic booking app, same pattern as above.
+# "clinic" is in db.RESERVED_STORES. Body limit fits a 10 MB doctor's photo.
+clinic.{$BASE_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	reverse_proxy scriptflow:5001
+}
+
 https:// {
 	tls {
 		on_demand
