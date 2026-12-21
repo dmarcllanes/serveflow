@@ -88,3 +88,23 @@ def test_copilot_proposal_that_fails_is_marked_failed(con):
         pass
     p = db.get_proposal(con, pid)
     assert p["status"] == "failed" and "not found" in p["result"].lower()
+
+
+def test_no_files_served_by_path(client):
+    """Files under the working folder (payment screenshots in data/uploads) must not be reachable by their path."""
+    import os
+    from pathlib import Path
+    d = Path("data/uploads/_pathcheck/proofs")
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / f"secret-{os.getpid()}.png"
+    f.write_bytes(b"\\x89PNG....")
+    try:
+        assert client.get(f"/{f}").status_code == 404
+        assert client.get(f"/{f.resolve()}").status_code == 404
+    finally:
+        f.unlink()
+        for p in (d, d.parent, d.parent.parent):
+            try:
+                p.rmdir()
+            except OSError:
+                pass

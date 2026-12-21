@@ -101,6 +101,13 @@ app, rt = fast_app(
 )
 
 
+# FastHTML always adds a route that serves any file under the working folder by its extension
+# (png, jpg, csv, txt...). On the server that includes data/uploads, so payment screenshots could
+# be fetched by path without signing in. Remove it: files are served only by /media and the
+# owner-only /admin/proof routes, which check what they hand out.
+app.router.routes[:] = [r for r in app.router.routes if "{fname:path}" not in getattr(r, "path", "")]
+
+
 @rt("/healthz")
 def healthz():
     return "ok"
