@@ -41,6 +41,20 @@ clinic.{$BASE_DOMAIN} {
 	reverse_proxy scriptflow:5001
 }
 
+# Metro Sim's multiplayer server (~/Developer/metrosim, /opt/metrosim on this server): same pattern as above.
+# The name has two parts, so it can never be a store's name. If it is down, only this host shows 502.
+metro.game.{$BASE_DOMAIN} {
+	request_body {
+		max_size 64KB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	reverse_proxy metrosim:2567
+}
+
 https:// {
 	tls {
 		on_demand
